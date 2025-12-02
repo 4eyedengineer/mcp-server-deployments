@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: mcp-servers-quota
+  namespace: mcp-servers
+spec:
+  hard:
+    # Total namespace limits (adjustable based on cluster capacity)
+    requests.cpu: "20"           # 20 CPU cores total
+    requests.memory: "40Gi"      # 40GB RAM total
+    limits.cpu: "40"             # Allow bursting to 40 cores
+    limits.memory: "80Gi"        # Allow bursting to 80GB RAM
+
+    # Object count limits
+    pods: "100"                  # Max 100 pods (servers)
+    services: "100"              # One service per server
+    secrets: "200"               # API keys, TLS certs
+    configmaps: "100"            # Configuration per server
+    persistentvolumeclaims: "50" # If servers need persistence
+
+    # Ingress limits
+    count/ingresses.networking.k8s.io: "100"

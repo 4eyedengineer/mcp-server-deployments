@@ -1,0 +1,13 @@
+# This directory contains auto-generated MCP server manifests.
+# Each subdirectory represents one deployed MCP server.
+#
+# Structure:
+# servers/
+#   {server-id}/
+#     kustomization.yaml
+#     deployment.yaml
+#     service.yaml
+#     ingress.yaml
+#
+# DO NOT manually edit files in this directory.
+# They are managed by the MCP Everything platform.

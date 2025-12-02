@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: mcp-server-limits
+  namespace: mcp-servers
+spec:
+  limits:
+    # Default container limits (aligned with HOSTING_ARCHITECTURE.md)
+    - type: Container
+      default:
+        cpu: "500m"
+        memory: "256Mi"
+      defaultRequest:
+        cpu: "100m"
+        memory: "128Mi"
+      max:
+        cpu: "1000m"         # Max 1 core per container
+        memory: "512Mi"      # Max 512MB per container
+      min:
+        cpu: "50m"           # Minimum 50m CPU
+        memory: "64Mi"       # Minimum 64MB RAM
+
+    # Pod-level limits
+    - type: Pod
+      max:
+        cpu: "2000m"         # Max 2 cores per pod
+        memory: "1Gi"        # Max 1GB per pod
+      min:
+        cpu: "50m"
+        memory: "64Mi"

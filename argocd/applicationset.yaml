@@ -1,0 +1,69 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: mcp-servers
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: mcp-servers-applicationset
+    app.kubernetes.io/component: servers
+    app.kubernetes.io/part-of: mcp-everything
+spec:
+  # Git directory generator - discovers servers/* subdirectories
+  generators:
+    - git:
+        repoURL: https://github.com/4eyedengineer/mcp-server-deployments.git
+        revision: HEAD
+        directories:
+          - path: servers/*
+
+  template:
+    metadata:
+      name: 'mcp-{{path.basename}}'
+      namespace: argocd
+      labels:
+        app.kubernetes.io/name: '{{path.basename}}'
+        app.kubernetes.io/component: mcp-server
+        app.kubernetes.io/part-of: mcp-everything
+        mcp-everything.io/server-id: '{{path.basename}}'
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+
+    spec:
+      project: default
+
+      source:
+        repoURL: https://github.com/4eyedengineer/mcp-server-deployments.git
+        targetRevision: HEAD
+        path: '{{path}}'
+
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: mcp-servers
+
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - PrunePropagationPolicy=foreground
+          - PruneLast=true
+        retry:
+          limit: 3
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 1m
+
+      # Health checks for MCP servers
+      ignoreDifferences:
+        - group: apps
+          kind: Deployment
+          jsonPointers:
+            - /spec/replicas  # Allow HPA to manage replicas
+
+  # Preserve resources on ApplicationSet deletion (safety)
+  preserveResourcesOnDeletion: true
+
+  # Sync policy for the ApplicationSet itself
+  syncPolicy:
+    preserveResourcesOnDeletion: true

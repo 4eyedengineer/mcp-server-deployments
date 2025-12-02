@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+metadata:
+  name: mcp-servers-base
+
+namespace: mcp-servers
+
+resources:
+  - namespace.yaml
+  - resource-quota.yaml
+  - limit-range.yaml
+  - network-policy.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/managed-by: argocd
+      app.kubernetes.io/part-of: mcp-everything
+    includeSelectors: false
+    includeTemplates: false
+
+commonAnnotations:
+  mcp-everything.io/managed: "true"
+  mcp-everything.io/version: "v1"
